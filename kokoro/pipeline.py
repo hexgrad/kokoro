@@ -18,6 +18,9 @@ ALIASES = {
     'pt-br': 'p',
     'ja': 'j',
     'zh': 'z',
+    # German language support
+    'de': 'd',
+    'de-de': 'd',
 }
 
 LANG_CODES = dict(
@@ -37,6 +40,9 @@ LANG_CODES = dict(
 
     # pip install misaki[zh]
     z='Mandarin Chinese',
+
+    # German language support
+    d='German',
 )
 
 class KPipeline:
