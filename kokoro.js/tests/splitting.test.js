@@ -595,6 +595,36 @@ describe("Sentence splitting", () => {
       expect(sentences3).toEqual(["ed."]);
     });
 
+    test("rejects a second async iterator while the first is yielding queued sentences", async () => {
+      const splitter = new TextSplitterStream();
+      splitter.push("Hello. Goodbye. Tail.");
+      const first = splitter[Symbol.asyncIterator]();
+      const second = splitter[Symbol.asyncIterator]();
+
+      expect(await first.next()).toEqual({ done: false, value: "Hello." });
+      await expect(second.next()).rejects.toThrow("Another iterator is already active.");
+
+      splitter.close();
+      expect(await first.next()).toEqual({ done: false, value: "Goodbye." });
+      expect(await first.next()).toEqual({ done: false, value: "Tail." });
+      expect((await first.next()).done).toBe(true);
+      expect((await splitter[Symbol.asyncIterator]().next()).done).toBe(true);
+    });
+
+    test("allows a new async iterator after the previous iterator returns early", async () => {
+      const splitter = new TextSplitterStream();
+      splitter.push("Hello. Goodbye.");
+      const first = splitter[Symbol.asyncIterator]();
+
+      expect(await first.next()).toEqual({ done: false, value: "Hello." });
+      await first.return();
+      splitter.close();
+
+      const second = splitter[Symbol.asyncIterator]();
+      expect(await second.next()).toEqual({ done: false, value: "Goodbye." });
+      expect((await second.next()).done).toBe(true);
+    });
+
     test("asynchronous for ... of", async () => {
       const streamer = new TextSplitterStream();
       // Initial text

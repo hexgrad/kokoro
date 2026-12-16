@@ -111,6 +111,7 @@ export class TextSplitterStream {
     this._buffer = "";
     this._sentences = [];
     this._resolver = null;
+    this._asyncIteratorActive = false;
     this._closed = false;
   }
 
@@ -293,21 +294,26 @@ export class TextSplitterStream {
    * @returns {AsyncGenerator<string, void, void>}
    */
   async *[Symbol.asyncIterator]() {
-    if (this._resolver) {
+    if (this._asyncIteratorActive) {
       throw new Error("Another iterator is already active.");
     }
-    while (true) {
-      if (this._sentences.length > 0) {
-        yield this._sentences.shift();
-      } else if (this._closed) {
-        // No more text will be pushed.
-        break;
-      } else {
-        // Wait for more text.
-        await new Promise((resolve) => {
-          this._resolver = resolve;
-        });
+    this._asyncIteratorActive = true;
+    try {
+      while (true) {
+        if (this._sentences.length > 0) {
+          yield this._sentences.shift();
+        } else if (this._closed) {
+          // No more text will be pushed.
+          break;
+        } else {
+          // Wait for more text.
+          await new Promise((resolve) => {
+            this._resolver = resolve;
+          });
+        }
       }
+    } finally {
+      this._asyncIteratorActive = false;
     }
   }
 
