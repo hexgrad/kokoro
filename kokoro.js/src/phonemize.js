@@ -131,7 +131,8 @@ function normalize_text(text) {
       .replace(/\b(y)eah?\b/gi, "$1e'a")
 
       // 5. Handle numbers and currencies
-      .replace(/\d*\.\d+|\b\d{4}s?\b|(?<!:)\b(?:[1-9]|1[0-2]):[0-5]\d\b(?!:)/g, split_num)
+      // Leave four-digit prices intact for flip_money instead of splitting them as years.
+      .replace(/\d*\.\d+|(?<![$£])\b\d{4}s?\b|(?<!:)\b(?:[1-9]|1[0-2]):[0-5]\d\b(?!:)/g, split_num)
       .replace(/(?<=\d),(?=\d)/g, "")
       .replace(/[$£]\d+(?:\.\d+)?(?: hundred| thousand| (?:[bm]|tr)illion)*\b|[$£]\d+\.\d\d?\b/gi, flip_money)
       .replace(/\d*\.\d+/g, point_num)
