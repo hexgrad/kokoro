@@ -1,3 +1,6 @@
+const TERMINATORS = ".!?…。？！";
+const HAS_TERMINATOR = new RegExp(`[${TERMINATORS}\n]`);
+
 /**
  * Returns true if the character is considered a sentence terminator.
  * This includes ASCII (".", "!", "?") and common Unicode terminators.
@@ -7,7 +10,7 @@
  * @returns {boolean}
  */
 function isSentenceTerminator(c, includeNewlines = true) {
-  return ".!?…。？！".includes(c) || (includeNewlines && c === "\n");
+  return TERMINATORS.includes(c) || (includeNewlines && c === "\n");
 }
 
 /**
@@ -168,8 +171,11 @@ export class TextSplitterStream {
    * @private
    */
   _process() {
-    let sentenceStart = 0;
     const buffer = this._buffer;
+    // A boundary from an earlier chunk may still need the next word as lookahead.
+    if (!HAS_TERMINATOR.test(buffer)) return;
+
+    let sentenceStart = 0;
     const len = buffer.length;
     let i = 0;
     let stack = [];
