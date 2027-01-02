@@ -627,6 +627,15 @@ describe("Sentence splitting", () => {
   });
 
   describe("streaming", () => {
+    test("revisits a pending boundary when the next chunk has no punctuation", () => {
+      const streamer = new TextSplitterStream();
+      streamer.push("She said ", '"Wait', '!"', " and left.");
+      expect(streamer.sentences).toEqual([]);
+      streamer.push(" Then");
+      expect(streamer.sentences).toEqual(['She said "Wait!" and left.']);
+      expect([...streamer]).toEqual(['She said "Wait!" and left.', "Then"]);
+    });
+
     const tests = [
       // Pre-defined test cases
       ...STREAMED_TESTS,
